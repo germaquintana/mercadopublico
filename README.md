@@ -1,5 +1,7 @@
 # Observatorio de Compras Públicas — dashboard general v2
 
+[**Ver avance del observatorio**](avance.html). Hitos y métricas agregadas de la evaluación RESPEL al 10 de diciembre de 2026.
+
 ## Primer piloto de flujo trazable — 21 de noviembre de 2026
 
 [**Abrir laboratorio interactivo**](piloto-flujo.html) · [Guía y QA del piloto](docs/PILOTO_FLUJO_TRAZABLE.md).

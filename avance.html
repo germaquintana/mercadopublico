@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Avance preliminar del observatorio y evaluación de la búsqueda de residuos peligrosos.">
+  <title>Avance del observatorio | Compras Públicas</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    .progress-hero { padding:36px 0 40px; }
+    .progress-hero h1 { font-size:clamp(2rem,5vw,3.65rem); letter-spacing:-.045em; line-height:1.08; margin:16px 0 12px; }
+    .progress-hero p { color:#d0e6ed; max-width:45rem; }
+    .progress-content { padding-block:28px 54px; }
+    .progress-section { padding:clamp(18px,3vw,32px); border:1px solid var(--edge); border-radius:var(--radius); background:var(--surface); margin-bottom:20px; }
+    .progress-section h2 { margin:0 0 12px; }
+    .progress-section p { margin:12px 0 0; max-width:76ch; }
+    .progress-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:12px; }
+    .progress-card { background:var(--subtle); border-radius:12px; margin:0; padding:14px 16px; }
+    .progress-card strong { display:block; font-size:clamp(1.55rem,4vw,2.2rem); color:var(--teal-dark); }
+    .progress-meter { width:100%; display:block; margin:16px 0; height:14px; accent-color:var(--teal-dark); }
+    .progress-table-wrap { overflow-x:auto; }
+    .progress-table { width:100%; border-collapse:collapse; text-align:left; }
+    .progress-table td, .progress-table th { border-bottom:1px solid var(--edge); padding:11px 10px; vertical-align:top; }
+    .progress-table thead { color:var(--ink2); }
+    .progress-table td:nth-child(n+2) { text-align:right; white-space:nowrap; }
+    .progress-table thead th:nth-child(n+2) { text-align:right; }
+    .progress-content details { border-top:1px solid var(--edge); padding:13px 0; }
+    .progress-content summary { cursor:pointer; font-weight:700; }
+    @media(max-width:630px) { .progress-content { padding-block:16px 32px; } .progress-hero { padding:22px 0; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#avance">Saltar al avance</a>
+  <header class="site-header">
+    <div class="container">
+      <div class="topbar">
+        <a class="brand" href="index.html">Observatorio de Compras Públicas</a>
+        <nav class="topnav" aria-label="En esta página">
+          <a href="#avance">Hitos</a><a href="#respel">Prueba RESPEL</a><a href="#pendientes">Qué falta</a>
+        </nav>
+      </div>
+      <div class="progress-hero">
+        <div class="eyebrow">Versión preliminar · <time datetime="2026-12-10">10 dic 2026</time></div>
+        <h1>Avance del observatorio</h1>
+        <p>Seguimiento del buscador de compras y de las pruebas para convertir sus resultados en estudios de mercado reproducibles.</p>
+      </div>
+    </div>
+  </header>
+  <main class="container progress-content" id="avance">
+    <section class="progress-section" aria-labelledby="hitos">
+      <h2 id="hitos">Hitos del producto mínimo</h2>
+      <div class="progress-cards">
+        <div class="progress-card"><strong>6 de 10</strong>Completados</div>
+        <div class="progress-card"><strong>1</strong>En curso</div>
+        <div class="progress-card"><strong>3</strong>Pendientes</div>
+      </div>
+      <progress class="progress-meter" value="6" max="10" aria-label="Hitos completados: 6 de 10">6 de 10</progress>
+      <p>El indicador cuenta hitos con evidencia. Cada hito tiene el mismo peso.</p>
+    </section>
+    <section id="respel" class="progress-section" aria-labelledby="respel-titulo">
+      <h2 id="respel-titulo">Cómo responde la búsqueda de residuos peligrosos</h2>
+      <div class="progress-table-wrap" tabindex="0" role="region" aria-label="Resultados de búsqueda por muestra">
+        <table class="progress-table">
+          <thead><tr><th scope="col">Muestra</th><th scope="col">Pertinentes detectados</th><th scope="col">Coincidencias correctas</th><th scope="col">Casos sanitarios para revisión</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10 fichas, regla anterior</th><td>2 de 5</td><td>2 de 3</td><td>0</td></tr>
+            <tr><th scope="row">Esas 10 fichas, regla ajustada</th><td>3 de 5</td><td>3 de 3</td><td>4</td></tr>
+            <tr><th scope="row">5 fichas adicionales, regla ajustada</th><td>2 de 2</td><td>2 de 2</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Las fichas se seleccionaron para contrastar casos concretos. Estas cifras describen solo las muestras probadas. <a href="index.html?tema=respel&amp;id=2373-38-LE23">Explorar la muestra pública RESPEL</a></p>
+    </section>
+    <section id="pendientes" class="progress-section" aria-labelledby="pendientes-titulo">
+      <h2 id="pendientes-titulo">Qué falta para la primera consulta operativa</h2>
+      <details open><summary>Cerrar la verificación del respaldo</summary><p>La copia se recuperó. La comprobación automática de concurrencia sigue en revisión.</p></details>
+      <details><summary>Procesar y verificar un lote real acotado</summary><p>El piloto por fecha medirá cuántos registros entrega la fuente y cuántos se pueden examinar.</p></details>
+      <details><summary>Entregar el primer resultado reproducible</summary><p>La entrega reunirá fichas, fuentes, cobertura y exportación de la consulta.</p></details>
+    </section>
+  </main>
+</body>
+</html>
