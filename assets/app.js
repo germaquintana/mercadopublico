@@ -233,6 +233,7 @@ root.append(make("div","detail-note","Calidad de la evidencia: "+(r.source_note|
 }
 function render(){
 const m=market();const recs=filtered(),s=L.stats(recs,now());
+$("exportCsv").disabled=recs.length===0;
 $("marketTitle").textContent=m.id==="todos"?"todos los ejemplos":m.name;
 $("marketIntro").textContent=m.description+" Indicadores de la selección filtrada, no del universo nacional.";
 $("scopeLabel").textContent="Cobertura: "+baseRecords().length+" fichas de ejemplo · "+recs.length+" seleccionadas";

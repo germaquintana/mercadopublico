@@ -166,3 +166,4 @@ main.container{padding-top:36px;padding-bottom:48px}
 .pitch-promo a{display:inline-flex;align-items:center;justify-content:center;background:#7251aa;color:#fff;border-radius:8px;font-size:12px;padding:11px 14px;font-weight:800;text-decoration:none;white-space:nowrap}
 .pitch-promo a:hover{background:#563980}
 @media(max-width:760px){.pitch-promo{display:block}.pitch-promo a{margin-top:13px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.export-button:disabled{opacity:.55;cursor:default}
