@@ -10,6 +10,7 @@
     .progress-hero { padding:36px 0 40px; }
     .progress-hero h1 { font-size:clamp(2rem,5vw,3.65rem); letter-spacing:-.045em; line-height:1.08; margin:16px 0 12px; }
     .progress-hero p { color:#d0e6ed; max-width:45rem; }
+    .progress-open { display:inline-block; margin-top:12px; padding:11px 16px; border-radius:9px; background:#fff; color:var(--teal-dark); font-weight:750; }
     .progress-content { padding-block:28px 54px; }
     .progress-section { padding:clamp(18px,3vw,32px); border:1px solid var(--edge); border-radius:var(--radius); background:var(--surface); margin-bottom:20px; }
     .progress-section h2 { margin:0 0 12px; }
@@ -36,13 +37,14 @@
       <div class="topbar">
         <a class="brand" href="index.html">Observatorio de Compras Públicas</a>
         <nav class="topnav" aria-label="En esta página">
-          <a href="#avance">Hitos</a><a href="#respel">Prueba RESPEL</a><a href="#captura">Piloto por fecha</a><a href="#pendientes">Qué falta</a>
+          <a href="#avance">Hitos</a><a href="#respel">Prueba RESPEL</a><a href="#captura">Piloto por fecha</a><a href="#uso">Cómo usarlo</a>
         </nav>
       </div>
       <div class="progress-hero">
-        <div class="eyebrow">Versión preliminar · <time datetime="2026-12-10">10 dic 2026</time></div>
+        <div class="eyebrow">Producto mínimo · <time datetime="2026-12-11">11 dic 2026</time></div>
         <h1>Avance del observatorio</h1>
-        <p>Seguimiento del buscador de compras y de las pruebas para convertir sus resultados en estudios de mercado reproducibles.</p>
+        <p>Explora la muestra pública, revisa la evidencia de cada compra y exporta tu selección.</p>
+        <a class="progress-open" href="index.html?tema=respel&amp;id=2373-38-LE23#explorar">Abrir el dashboard RESPEL</a>
       </div>
     </div>
   </header>
@@ -50,11 +52,9 @@
     <section class="progress-section" aria-labelledby="hitos">
       <h2 id="hitos">Hitos del producto mínimo</h2>
       <div class="progress-cards">
-        <div class="progress-card"><strong>7 de 10</strong>Completados</div>
-        <div class="progress-card"><strong>1</strong>En curso</div>
-        <div class="progress-card"><strong>2</strong>Pendientes</div>
+        <div class="progress-card"><strong>10 de 10</strong>Completados</div>
       </div>
-      <progress class="progress-meter" value="7" max="10" aria-label="Hitos completados: 7 de 10">7 de 10</progress>
+      <progress class="progress-meter" value="10" max="10" aria-label="Hitos completados: 10 de 10">10 de 10</progress>
       <p>El indicador cuenta hitos con evidencia. Cada hito tiene el mismo peso.</p>
     </section>
     <section id="respel" class="progress-section" aria-labelledby="respel-titulo">
@@ -82,13 +82,16 @@
           </tbody>
         </table>
       </div>
-      <p>El respaldo se verificó con 929 registros. La búsqueda arrojó cero coincidencias RESPEL o REAS en los títulos examinados. El listado de licitaciones omitió una ficha de control cuya publicación en esa fecha figura en el portal oficial. La cobertura temática sigue en revisión.</p>
+      <p>El respaldo se verificó con 929 registros. La búsqueda arrojó cero coincidencias RESPEL o REAS en los títulos examinados. El listado de licitaciones omitió una ficha de control cuya publicación en esa fecha figura en el portal oficial. El piloto quedó cerrado con cobertura acotada. La muestra pública que se explora en el dashboard tiene corte al 16 de noviembre de 2026 y conserva sus propias fuentes.</p>
     </section>
-    <section id="pendientes" class="progress-section" aria-labelledby="pendientes-titulo">
-      <h2 id="pendientes-titulo">Qué falta para la primera consulta operativa</h2>
-      <details><summary>Verificación del respaldo completada</summary><p>Se recuperó la copia y se confirmó por revisión el rechazo de una escritura obsoleta.</p></details>
-      <details open><summary>Conciliar la cobertura del primer lote real</summary><p>La captura se ejecutó y el respaldo se recuperó. Queda por revisar por qué el listado diario omitió la ficha de control.</p></details>
-      <details><summary>Entregar el primer resultado reproducible</summary><p>La entrega reunirá fichas, fuentes, cobertura y exportación de la consulta.</p></details>
+    <section id="uso" class="progress-section" aria-labelledby="uso-titulo">
+      <h2 id="uso-titulo">Cómo usar el dashboard</h2>
+      <ol>
+        <li>Elige un tema y filtra por palabra, código o comprador.</li>
+        <li>Abre una ficha y revisa sus fuentes, montos y órdenes de compra vinculadas.</li>
+        <li>Pulsa <strong>Exportar selección CSV</strong> para descargar los resultados filtrados, sus fuentes y el corte de la muestra.</li>
+      </ol>
+      <p>El explorador trabaja con una muestra pública seleccionada de 29 procesos. En RESPEL puedes ver una licitación de Recoleta y dos órdenes vinculadas. La captura piloto se presenta arriba con cifras agregadas.</p>
     </section>
   </main>
 </body>

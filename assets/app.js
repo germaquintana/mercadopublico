@@ -242,7 +242,7 @@ renderMetrics(s);renderCategoryChart(s);renderMonthChart(s);renderBuyerChart(s);
 function exportSelected(){
 const recs=filtered();
 if(!recs.length)return;
-const csv=L.csv(recs,now());
+const csv=L.csv(recs,now(),D);
 const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
 const url=URL.createObjectURL(blob);
 const a=document.createElement("a");a.href=url;a.download="observatorio_"+state.market+"_seleccion.csv";

@@ -110,8 +110,8 @@ return months[idx]?months[idx]+" "+y:id;
 function isoChileToday(now=Date.now()){
 return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Santiago",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(now));
 }
-function csv(records,now=Date.now()){
-const headers=["codigo","tema","nombre","organismo","region","tipo","subtipo","publicacion","cierre_publicado","situacion_plazo_calculado","estado_fuente_no_revalidado","monto_valor","moneda","naturaleza_monto","iva","ordenes_relacionadas_no_exhaustivas","url_origen","url_contraste","calidad_fuente","nota"];
+function csv(records,now=Date.now(),catalog={}){
+const headers=["codigo","tema","nombre","organismo","region","tipo","subtipo","publicacion","cierre_publicado","situacion_plazo_calculado","estado_fuente_no_revalidado","monto_valor","moneda","naturaleza_monto","iva","ordenes_relacionadas_no_exhaustivas","url_origen","url_contraste","calidad_fuente","nota","tipo_registro","corte_muestra","version_muestra","alcance_muestra","urls_oc_relacionadas","montos_oc_relacionadas_no_sumados"];
 const safe=v=>{
 let str=String(v??"");
 if(/^\s*[=+\-@\t\r]/.test(str))str="'"+str;
@@ -122,7 +122,10 @@ r.id,r.market,r.title,r.buyer,r.region,r.modality,kindName(r.category),
 r.published_at||"",r.closing_at||r.closing_date_known||"",deadline(r,now),
 r.reported_status||"",r.amount?.value??"",r.amount?.currency||"",r.amount?.kind||"",r.amount?.tax||"",
 (r.related_orders||[]).map(x=>x.id).join("|"),r.sources.find(s=>s.kind==="oficial")?.url||"",
-r.sources.find(s=>s.kind!=="oficial")?.url||"",r.source_quality||"",r.source_note||""
+r.sources.find(s=>s.kind!=="oficial")?.url||"",r.source_quality||"",r.source_note||"",
+r.type||"",catalog.as_of_chile||"",catalog.version||"",catalog.scope||"",
+(r.related_orders||[]).map(o=>o.source_url).filter(Boolean).join("|"),
+(r.related_orders||[]).filter(o=>o.amount?.value!=null).map(o=>[o.id,o.amount.value,o.amount.currency,o.amount.tax].join(" ")).join("|")
 ]);
 return "\uFEFF"+[headers,...rows].map(r=>r.map(safe).join(";")).join("\r\n");
 }

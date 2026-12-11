@@ -1,6 +1,6 @@
 # Observatorio de Compras Públicas — dashboard general v2
 
-[**Ver avance del observatorio**](avance.html). Hitos y métricas agregadas de la evaluación RESPEL al 10 de diciembre de 2026.
+[**Probar dashboard RESPEL**](index.html?tema=respel&id=2373-38-LE23#explorar) · [Avance y cobertura del piloto](avance.html). El explorador filtra la muestra pública y exporta CSV con fuentes, corte, versión y órdenes vinculadas.
 
 ## Primer piloto de flujo trazable — 21 de noviembre de 2026
 
