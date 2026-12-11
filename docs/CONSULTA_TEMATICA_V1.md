@@ -1,4 +1,15 @@
-# Consulta temática libre — puente seguro v1
+# Consulta temática y análisis de licitaciones
+
+La portada `index.html` recibe el CSV emitido por **Descargar resultados** en [Mercado Público](https://www.mercadopublico.cl/BuscarLicitacion). Admite temas libres y usa los accesos por área como puntos de partida. `consulta.html` redirige a la portada. Las antiguas vistas con parámetro `tema` redirigen a `muestras.html` con sus filtros y anclas.
+
+El análisis se ejecuta en el navegador y soporta 1.000 filas por archivo y un máximo de 10 MB. Reconoce en particular `IDLicitacion`, `NombreLicitacion`, `Organismo`, `FechaPublicacion`, `TipoPresupuesto`, `TipoMonto` y `MontoLicitacion`. Deduplica por código y omite montos marcados como no publicados. Los totales distinguen la naturaleza del monto y la moneda. El análisis no sustituye la consulta de la ficha, las bases o los anexos.
+
+Al importar, la página presenta todos los resultados del archivo. Los filtros de texto, comprador y estado actúan sobre esa entrega del portal y se aplican también a la descarga CSV. El texto escrito como tema se conserva como rótulo del análisis. Los resultados importados no se transmiten ni se guardan en un servidor.
+
+El conector automático se muestra únicamente cuando su URL y clave pública de verificación están configuradas. El ticket de la API permanece en el backend.
+
+## Historial de la consulta temática V1
+
 
 **Fecha:** 16-11-2026 (Chile). **Estado:** función local operativa en código y backend G2 temático **preparado pero NO desplegado**. No se ofrece búsqueda automática pública hasta verificar URL, secreto y controles de servidor. [Arquitectura del Worker](BACKEND_G2_TEMATICO_WORKER.md).
 

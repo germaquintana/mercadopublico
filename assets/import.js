@@ -1,11 +1,11 @@
 /* Explorador ad hoc: normaliza archivos elegidos manualmente, sin red ni almacenamiento. */
 (function(g) {
 "use strict";
-const MAX_RECORDS=100,MAX_BYTES=1024*1024;
+const MAX_RECORDS=1000,MAX_BYTES=10*1024*1024;
 function normalize(s){return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"");}
 function csvRows(text){
  const src=String(text??"").replace(/^\uFEFF/,"");
- if(src.length>MAX_BYTES)throw new Error("Archivo demasiado grande. Usa un extracto de hasta 1 MB.");
+ if(src.length>MAX_BYTES)throw new Error("Archivo demasiado grande. Usa un extracto de hasta 10 MB.");
  const probe=src.split(/\r?\n/,1)[0],candidates=[";","\t",","];
  const count=(delimiter)=>{
   let q=false,n=0;for(let i=0;i<probe.length;i++){if(probe[i]==='"'){if(q&&probe[i+1]==='"')i++;else q=!q;}else if(probe[i]===delimiter&&!q)n++;}return n;
@@ -33,7 +33,7 @@ function csvRows(text){
  if(!rows.length)throw new Error("El CSV está vacío.");
  const headers=rows.shift().map(x=>x.trim());
  if(!headers.some(h=>/^(codigo|codigoexterno|idlicitacion|id|codigooc)$/i.test(normalize(h))))throw new Error("Falta la columna código (codigo, CodigoExterno o id).");
- if(rows.length>MAX_RECORDS)throw new Error("Máximo 100 registros por consulta. Selecciona un subconjunto más acotado.");
+ if(rows.length>MAX_RECORDS)throw new Error("Máximo 1.000 registros por consulta. Selecciona un subconjunto más acotado.");
  return rows.map((values,i)=>{
   if(values.length>headers.length+1)throw new Error("Demasiadas columnas en la fila "+(i+2)+". Revisa el delimitador.");
   return Object.fromEntries(headers.map((key,j)=>[key,values[j]??""]));
@@ -98,8 +98,12 @@ function fromRow(raw,index){
  const description=pick(obj,"descripcion","Descripción","description","detalle","Objeto","NombreLicitacion").slice(0,1500)||title;
  const close=pick(obj,"fechacierre","fecha_cierre","closing_at","Fecha Cierre","Fecha de cierre");
  const published=pick(obj,"fechapublicacion","fecha_publicacion","published_at","Fecha Publicacion");
- const moneyRaw=pick(obj,"montoestimado","monto","Monto Estimado","presupuesto","amount","valor");
- const money=parseAmount(moneyRaw);
+ const moneyRaw=pick(obj,"MontoLicitacion","montoestimado","monto","Monto Estimado","presupuesto","amount","valor");
+ const disclosure=normalize(pick(obj,"TipoPresupuesto"));
+ const reportedKind=normalize(pick(obj,"TipoMonto"));
+ const money=disclosure==="nopublicado"?null:parseAmount(moneyRaw);
+ const amountKinds={estimado:"presupuesto_estimado",disponible:"presupuesto_disponible"};
+ const kind=amountKinds[reportedKind]||"monto_reportado_sin_verificar";
  const currency=pick(obj,"moneda","currency").toUpperCase();
  const state=pick(obj,"estado","codigoestado","status","Estado Licitacion");
  const regions=pick(obj,"region","región","regioncomprador")||"Región no indicada";
@@ -115,7 +119,8 @@ function fromRow(raw,index){
  topics:[],published_at:publishedDate,
  closing_at:closingDate&&closingDate.includes("T")?closingDate:null,
  closing_date_known:closingDate&&!closingDate.includes("T")?closingDate:null,
- amount:money===null||!["USD","CLP"].includes(currency)?null:{value:money,currency,kind:"monto_reportado_sin_verificar",tax:"sin_verificar",notes:"Campo de monto reportado en archivo; naturaleza económica/IVA no acreditados"},
+ amount:money===null||!["USD","CLP"].includes(currency)?null:{value:money,currency,kind,tax:"sin_verificar",notes:"Campo de monto reportado en archivo; naturaleza económica/IVA no acreditados"},
+ reported_state:state||"Sin estado informado",
  reported_status:state?"Estado reportado en archivo: "+state+" (no revalidado)":"Estado sin verificar",
  fit:"Coincidencia de términos según la descripción cargada; no es evaluación de bases ni de elegibilidad.",
  source_quality:"extracto_local_aportado_por_usuario_no_verificado",
@@ -125,19 +130,21 @@ function fromRow(raw,index){
  };
 }
 function importRecords(text,filename="datos.csv"){
- if(String(text).length>MAX_BYTES)throw new Error("Archivo demasiado grande (límite 1 MB).");
+ if(String(text).length>MAX_BYTES)throw new Error("Archivo demasiado grande (límite 10 MB).");
  let rows;
  if(/\.json$/i.test(filename)||/^\s*[\[{]/.test(text)){
   let v;try{v=JSON.parse(text);}catch(_){throw new Error("JSON inválido.");}
   rows=Array.isArray(v)?v:Array.isArray(v.records)?v.records:Array.isArray(v.Listado)?v.Listado:null;
   if(!rows)throw new Error("El JSON requiere una lista o una propiedad records o Listado.");
  }else rows=csvRows(text);
- if(rows.length>MAX_RECORDS)throw new Error("Hasta 100 registros por consulta. Acota antes el archivo.");
+ if(rows.length>MAX_RECORDS)throw new Error("Hasta 1.000 registros por consulta. Acota antes el archivo.");
+ const columns=new Set(Object.keys(rows[0]||{}).map(normalize));
+ const officialFormat=["idlicitacion","nombrelicitacion","tipopresupuesto","montolicitacion"].every(key=>columns.has(key));
  const records=rows.map(fromRow);
  const seen=new Set(),unique=[];
  for(const r of records){if(!seen.has(r.id.toUpperCase())){seen.add(r.id.toUpperCase());unique.push(r);}}
  if(!unique.length)throw new Error("El archivo no contiene licitaciones utilizables.");
- return {records:unique,read:rows.length,deduped:rows.length-unique.length};
+ return {records:unique,read:rows.length,deduped:rows.length-unique.length,officialFormat};
 }
 g.OBS_IMPORT={MAX_RECORDS,MAX_BYTES,csvRows,parseAmount,parseDate,fromRow,importRecords,officialLink,normalize};
 })(window);

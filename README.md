@@ -1,4 +1,14 @@
-# Observatorio de Compras Públicas — dashboard general v2
+# Observatorio de Compras Públicas
+
+[Portal de investigación](https://germaquintana.github.io/mercadopublico/) · [Muestras](muestras.html?tema=todos) · [Avance](avance.html)
+
+1. Escribe cualquier tema o usa un acceso de área. Copia el término y busca en el portal oficial.
+2. Descarga los resultados y carga el CSV tal como viene. El observatorio reconoce el formato oficial y analiza hasta 1.000 filas y 10 MB en el navegador.
+3. Filtra por texto, comprador y estado reportado. Revisa la ficha de cada proceso y exporta la selección con sus enlaces y procedencia.
+
+La búsqueda automática integrada requiere un servicio autenticado. La portada operativa usa el buscador oficial y procesa el archivo en el navegador. Los casos publicados conservan sus enlaces originales.
+
+## Historial de versiones
 
 [**Probar dashboard RESPEL**](index.html?tema=respel&id=2373-38-LE23#explorar) · [Avance y cobertura del piloto](avance.html). El explorador filtra la muestra pública y exporta CSV con fuentes, corte, versión y órdenes vinculadas.
 

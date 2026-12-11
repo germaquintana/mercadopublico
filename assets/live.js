@@ -89,11 +89,8 @@ function init(){
  $("liveFrom").max=todayChile();$("liveTo").max=todayChile();
  $("liveFrom").min=todayChile(-30);$("liveTo").min=todayChile(-30);
  $("liveRun").addEventListener("click",run);
- if(!isConfigured()){
-  $("liveBadge").textContent="Pendiente de despliegue";
-  status("Conector preparado, no desplegado ni configurado. La búsqueda automática permanece deshabilitada; puedes usar la consulta manual y los ejemplos.");
-  return;
- }
+ if(!isConfigured())return;
+ $("livePanel").hidden=false;
  $("liveBadge").textContent="Verificando backend";
  checkHealth();
 }
