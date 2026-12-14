@@ -4,22 +4,23 @@
 const $=id=>document.getElementById(id);
 const L=window.OBS_LOGIC, I=window.OBS_IMPORT;
 const PAGE_SIZE=25;
-const state={records:[],subset:[],selected:"",origin:"",topic:"",page:0,deduped:0};
+const state={records:[],subset:[],selected:"",origin:"",topic:"",page:0,deduped:0,batch:false};
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const add=(node,...children)=>{children.forEach(c=>node.append(c));return node;};
 function setStatus(msg,kind=""){const el=$("statusMessage");el.className="message-line"+(kind?" "+kind:"");el.textContent=msg;el.hidden=!msg;}
 function theme(){return $("topicInput").value.trim();}
 function subset(){
  const words=L.normalize($("resultFilter").value.trim()).split(/\s+/).filter(Boolean);
- const buyer=$("resultBuyer").value, status=$("resultState").value;
+ const buyer=$("resultBuyer").value, status=$("resultState").value, day=$("resultDay")?.value;
  return state.records.filter(record=>{
   if(buyer&&record.buyer!==buyer)return false;
   if(status&&reportedState(record)!==status)return false;
+  if(day&&record.listed_on!==day)return false;
   if(!words.length)return true;
   const fields=[record.id,record.title,record.buyer,record.region,record.description,record.category,...(record.topics||[])];
   const searchable=L.normalize(fields.join(" "));
   return words.every(word=>searchable.includes(word));
- }).sort((left,right)=>(right.published_at||"").localeCompare(left.published_at||"")||left.id.localeCompare(right.id,"es"));
+ }).sort((left,right)=>(right.relevance||0)-(left.relevance||0)||(right.listed_on||right.published_at||"").localeCompare(left.listed_on||left.published_at||"")||left.id.localeCompare(right.id,"es"));
 }
 function reportedState(record){
  return record.reported_state||record.reported_status||"Sin estado informado";
@@ -33,6 +34,7 @@ function resetResults(){
  $("resultFilter").value="";
  $("resultBuyer").value="";
  $("resultState").value="";
+ if($("resultDay"))$("resultDay").value="";
  state.page=0;
 }
 function statBox(label,value,note){
@@ -41,11 +43,13 @@ function statBox(label,value,note){
  return d;
 }
 function renderMetrics(stats){
- const root=$("queryMetrics");root.replaceChildren(
+ const root=$("queryMetrics");
+ const known=state.subset.filter(record=>record.buyer!=="Organismo no informado");
+ root.replaceChildren(
  statBox("Resultados coincidentes",stats.records,"De "+state.records.length+" registros cargados"),
- statBox("Organismos distintos",stats.buyers,"Según columna de organismo"),
+ statBox("Organismos distintos",state.batch?new Set(known.map(record=>record.buyer)).size:stats.buyers,"Según los datos disponibles"),
  statBox("Estados distintos",new Set(state.subset.map(reportedState)).size,"Según registros filtrados"),
- statBox("Cobertura de montos",stats.withAmount+" / "+stats.records,"Campos importados sin validación económica")
+ state.batch?statBox("Con organismo informado",known.length+" / "+stats.records,"En el listado oficial"):statBox("Cobertura de montos",stats.withAmount+" / "+stats.records,"Campos importados sin validación económica")
  );
 }
 function barList(target,groups,labelFn){
@@ -78,6 +82,7 @@ function showDetail(r){
  add(root,make("h3","detail-title",r.title),make("p","detail-buyer",r.buyer+" · "+r.region));
  const facts=make("div","detail-columns");
  for(const [key,value,note] of [
+ ...(r.listed_on?[["Fecha del listado",L.fmtDate(r.listed_on),"Fecha consultada"]]:[]),
  ["Publicación",r.published_at?L.fmtDate(r.published_at):"No informada","Según archivo"],
  ["Plazo publicado",r.closing_at?L.fmtDate(r.closing_at):r.closing_date_known||"No informado","No valida estado abierto"],
  ["Monto importado",r.amount?L.fmtMoney(r.amount.value,r.amount.currency):"No informado",L.amountName(r.amount)],
@@ -105,7 +110,7 @@ function renderList(){
  $("nextPage").disabled=state.page+1>=pages;
  $("pageCount").textContent="Página "+(state.page+1)+" de "+pages;
  if(!recs.length){
-  root.append(make("div","empty-results","Ninguna coincidencia en el archivo cargado. Ajusta o limpia los filtros."));
+  root.append(make("div","empty-results","Ninguna coincidencia en el archivo cargado. Prueba otro tema o ajusta los filtros."));
   state.selected="";showDetail(null);return;
  }
  if(!recs.some(r=>r.id===state.selected))state.selected=recs[0].id;
@@ -120,25 +125,32 @@ function renderList(){
  showDetail(recs.find(r=>r.id===state.selected));
 }
 function render(){
- if(!state.records.length)return;
+ if(!state.records.length&&!state.batch)return;
  state.subset=subset();
  $("queryResults").hidden=false;
  $("csvExport").disabled=!state.subset.length;
  $("currentTopic").textContent=state.topic?"«"+state.topic+"»":"el archivo cargado";
  const duplicates=state.deduped?" · "+state.deduped+" duplicados omitidos":"";
- $("coverageNote").textContent=state.origin+" · "+state.records.length+" licitaciones únicas"+duplicates+". Los indicadores cubren los resultados filtrados.";
+ $("coverageNote").textContent=state.origin+" · "+state.records.length+" licitaciones"+duplicates+". Los indicadores cubren los resultados filtrados.";
  const stats=L.stats(state.subset);
  renderMetrics(stats);
  barList("queryCategories",stats.categories,key=>L.kindName(key));
- barList("queryBuyers",stats.buyersRanked,key=>key);
- renderAmounts(stats);renderList();
+ barList("queryBuyers",state.batch?stats.buyersRanked.filter(group=>group.key!=="Organismo no informado"):stats.buyersRanked,key=>key);
+ if($("queryMoneyPanel"))$("queryMoneyPanel").hidden=state.batch;
+ if(!state.batch)renderAmounts(stats);
+ renderList();
 }
-function loadRecords(records,source,deduped=0){
- state.records=records;state.selected="";state.origin=source;state.topic=theme();state.deduped=deduped;
+function loadRecords(records,source,deduped=0,batch=false){
+ state.records=records;state.selected="";state.origin=source;state.topic=theme();state.deduped=deduped;state.batch=batch;
+  if($("resultDay")){
+   $("resultDayField").hidden=!batch;
+   if(batch)fillOptions("resultDay",records.map(record=>record.listed_on));
+  }
  fillOptions("resultBuyer",records.map(record=>record.buyer));
  fillOptions("resultState",records.map(reportedState));
  resetResults();render();
- setStatus("Se cargaron "+records.length+" "+(records.length===1?"licitación.":"licitaciones."),"success");
+ if(!batch)setStatus("Se cargaron "+records.length+" "+(records.length===1?"licitación.":"licitaciones."),"success");
+ else setStatus("");
  $("queryResults").scrollIntoView({behavior:"smooth",block:"start"});
 }
 let importRequest=0;
@@ -162,6 +174,7 @@ async function analyze(file){
   if(file&&request===importRequest)$("fileInput").value="";
  }
 }
+window.OBS_SHOW_BATCH=(records,source)=>loadRecords(records,source,0,true);
 /* Inyección solo de resultados ya normalizados desde el backend verificado.
  * No permite guardar ni transmitir datos de esta pantalla. */
 window.OBS_LOAD_LIVE_RECORDS=function(records,coverage){
@@ -194,11 +207,12 @@ function boot(){
  $("resultFilter").addEventListener("input",refilter);
  $("resultBuyer").addEventListener("change",refilter);
  $("resultState").addEventListener("change",refilter);
+ $("resultDay")?.addEventListener("change",refilter);
  $("showAll").addEventListener("click",()=>{resetResults();render();});
  $("previousPage").addEventListener("click",()=>{state.page--;renderList();});
  $("nextPage").addEventListener("click",()=>{state.page++;renderList();});
  $("csvExport").addEventListener("click",exportCsv);
- $("copyTopic").addEventListener("click",async()=>{
+ $("copyTopic")?.addEventListener("click",async()=>{
   const t=theme();if(!t){setStatus("Escribe un término para copiar.","error");return;}
   if(!navigator.clipboard?.writeText){$("topicInput").focus();$("topicInput").select();setStatus("Seleccioné el término. Cópialo con Ctrl+C y pégalo en el buscador oficial.");return;}
   try{await navigator.clipboard.writeText(t);setStatus("Término copiado. Pégalo en el campo de búsqueda del portal oficial.","success");}

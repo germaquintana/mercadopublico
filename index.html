@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="assets/consulta.css?v=investigar1">
 <script defer src="assets/logic.js?v=investigar1"></script>
 <script defer src="assets/import.js?v=investigar1"></script>
-<script defer src="assets/consulta.js?v=investigar1"></script>
+<script defer src="assets/consulta.js?v=lote1"></script>
+<script defer src="assets/lote.js?v=lote1"></script>
 <script defer src="assets/service-config.js"></script>
 <script defer src="assets/live.js?v=investigar1"></script>
 <script>
@@ -28,14 +29,14 @@
     </div>
     <div class="query-hero">
       <h1>Investiga un tema en Mercado Público</h1>
-      <p>Busca licitaciones por tema en el portal oficial. Abre su CSV aquí para comparar resultados, revisar fichas y exportar tu selección.</p>
+      <p>Busca licitaciones por tema o código. Explora resultados, compradores y estados del último listado incorporado de ChileCompra.</p>
     </div>
   </div>
 </header>
 <main class="container query-main" id="investigar">
   <div class="query-step-grid">
     <section class="surface query-step" aria-labelledby="step1title">
-      <h2 id="step1title">Busca en Mercado Público</h2>
+      <h2 id="step1title">Busca en el observatorio</h2>
       <label for="topicInput">¿Qué quieres investigar?</label>
       <input id="topicInput" type="search" placeholder="Ej. paneles solares o mantención de plazas" maxlength="160" autocomplete="off">
       <div class="research-topics" id="researchTopics" aria-label="Temas para empezar">
@@ -47,17 +48,19 @@
         <button type="button" data-query="ciberseguridad">Tecnología</button>
       </div>
       <div class="query-actions">
-        <a id="officialSearch" class="query-primary-link" href="https://www.mercadopublico.cl/BuscarLicitacion" target="_blank" rel="noopener noreferrer">Abrir buscador oficial ↗</a>
-        <button id="copyTopic" class="secondary-button" type="button">Copiar tema</button>
+        <button id="searchBatch" class="primary-button" type="button" disabled>Buscar licitaciones</button>
+        <button id="browseBatch" class="secondary-button" type="button" disabled>Ver todo el lote</button>
       </div>
-      <p class="help-text">Copia el tema y pégalo en el buscador oficial. Ajusta los filtros y pulsa <strong>Descargar resultados</strong>.</p>
+      <p id="batchStatus" class="help-text" role="status">Cargando el último listado de ChileCompra…</p>
     </section>
     <section class="surface query-step" aria-labelledby="step2title">
-      <h2 id="step2title">Analiza los resultados</h2>
+      <h2 id="step2title">Otras formas de explorar</h2>
+      <details class="input-alternative"><summary>Analizar un archivo propio</summary>
       <label for="fileInput">CSV de Mercado Público o archivo de datos</label>
       <input id="fileInput" type="file" accept=".csv,.json,.txt,text/csv,application/json,text/plain">
       <p class="help-text">Carga el CSV tal como lo descargaste. El análisis admite hasta 1.000 filas y 10 MB por archivo y se ejecuta en tu navegador.</p>
       <details class="input-alternative"><summary>Pegar CSV o JSON</summary><label class="sr-only" for="pasteInput">Contenido CSV o JSON</label><textarea id="pasteInput" rows="3" placeholder="codigo;nombre;organismo"></textarea><button id="analyzeBtn" class="primary-button" type="button">Analizar texto pegado</button></details>
+      </details>
       <a class="try-samples" href="muestras.html?tema=todos">Explorar los casos de referencia ↗</a>
     </section>
   </div>
@@ -71,24 +74,25 @@
 </section>
 
   <section class="query-results" id="queryResults" hidden aria-labelledby="queryResultTitle">
-<div class="section-row"><div><h2 id="queryResultTitle">Resultados para <span id="currentTopic">la consulta</span></h2><p class="lead" id="coverageNote">Solo se analizan los registros importados.</p></div><div class="actions"><button id="showAll" class="secondary-button" type="button">Ver todos los cargados</button><button id="csvExport" class="primary-button" type="button">Exportar CSV</button></div></div>
+<div class="section-row"><div><h2 id="queryResultTitle">Resultados para <span id="currentTopic">la consulta</span></h2><p class="lead" id="coverageNote">Solo se analizan los registros importados.</p></div><div class="actions"><button id="showAll" class="secondary-button" type="button">Limpiar filtros</button><button id="csvExport" class="primary-button" type="button">Exportar CSV</button></div></div>
 <div class="filter-row investigation-filters" aria-label="Filtros de los resultados cargados">
   <div class="filter-control"><label for="resultFilter">Buscar en resultados</label><input id="resultFilter" type="search" placeholder="Palabra o código"></div>
   <div class="filter-control"><label for="resultBuyer">Comprador</label><select id="resultBuyer"><option value="">Todos</option></select></div>
   <div class="filter-control"><label for="resultState">Estado reportado</label><select id="resultState"><option value="">Todos</option></select></div>
+  <div class="filter-control" id="resultDayField" hidden><label for="resultDay">Fecha del listado</label><select id="resultDay"><option value="">Todas</option></select></div>
 </div>
 <div id="queryMetrics" class="metric-grid" aria-label="Indicadores calculados sobre resultados importados"></div>
 <div class="analytics-grid query-graphs">
 <article class="surface chart-panel"><div class="panel-head"><div><h3>Tipos de compra</h3></div></div><p class="panel-helper">Distribución por clasificación declarada en el archivo.</p><div id="queryCategories" class="bar-list"></div></article>
 <article class="surface chart-panel"><div class="panel-head"><div><h3>Organismos</h3></div></div><p class="panel-helper">Quiénes aparecen como compradores en el extracto.</p><div id="queryBuyers" class="buyer-list"></div></article>
 </div>
-<div class="surface query-money"><h3>Montos declarados en el archivo</h3><p>Montos orientativos según el campo importado; no certifican presupuesto, adjudicación, pagos o IVA.</p><div id="queryAmounts" class="money-groups"></div></div>
+<div class="surface query-money" id="queryMoneyPanel"><h3>Montos declarados en el archivo</h3><p>Montos orientativos según el campo importado; no certifican presupuesto, adjudicación, pagos o IVA.</p><div id="queryAmounts" class="money-groups"></div></div>
 <div class="filter-feedback"><p id="queryCount" role="status">—</p><p class="subtle">Selecciona una licitación para examinar su ficha.</p></div>
 <div class="results-layout">
-<div class="surface results-surface"><div class="results-head"><h3>Procesos coincidentes</h3><span class="results-sort">Publicación reciente primero</span></div><div id="queryList" class="results-list" aria-label="Resultados de la consulta libre"></div><nav class="result-pages" id="resultPages" aria-label="Páginas de resultados" hidden><button type="button" class="secondary-button" id="previousPage">Anterior</button><span id="pageCount" aria-live="polite"></span><button type="button" class="secondary-button" id="nextPage">Siguiente</button></nav></div>
+<div class="surface results-surface"><div class="results-head"><h3>Procesos coincidentes</h3><span class="results-sort">Ordenados por relevancia y fecha</span></div><div id="queryList" class="results-list" aria-label="Resultados de la consulta libre"></div><nav class="result-pages" id="resultPages" aria-label="Páginas de resultados" hidden><button type="button" class="secondary-button" id="previousPage">Anterior</button><span id="pageCount" aria-live="polite"></span><button type="button" class="secondary-button" id="nextPage">Siguiente</button></nav></div>
 <aside id="queryDetail" class="surface detail-surface" aria-label="Detalle del proceso seleccionado"></aside>
 </div>
-<p class="fineprint">El estado de un registro importado no está confirmado por la API. La falta de resultados no significa ausencia de licitaciones en Mercado Público. Comprueba vigencia, bases y anexos en el portal oficial.</p>
+<p class="fineprint">El estado corresponde a la fuente consultada. Revisa la ficha oficial para confirmar vigencia, bases y anexos.</p>
 </section>
 
 </main>
