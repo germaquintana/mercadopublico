@@ -1,7 +1,3 @@
-.dev.vars
-.dev.vars.*
-.env
-.env.*
-node_modules/
-.wrangler/
-dist/
+/.worker-site/
+/.wrangler/
+/node_modules/

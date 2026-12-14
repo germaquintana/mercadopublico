@@ -19,7 +19,7 @@ function subset(){
   const fields=[record.id,record.title,record.buyer,record.region,record.description,record.category,...(record.topics||[])];
   const searchable=L.normalize(fields.join(" "));
   return words.every(word=>searchable.includes(word));
- }).sort((left,right)=>(right.published_at||"").localeCompare(left.published_at||"")||left.id.localeCompare(right.id,"es"));
+ }).sort((left,right)=>(right.relevance||0)-(left.relevance||0)||(right.published_at||"").localeCompare(left.published_at||"")||left.id.localeCompare(right.id,"es"));
 }
 function reportedState(record){
  return record.reported_state||record.reported_status||"Sin estado informado";
@@ -170,9 +170,11 @@ window.OBS_LOAD_LIVE_RECORDS=function(records,coverage){
  if(cleaned.length!==records.length)throw new Error("Esquema del servicio no válido.");
  if(!cleaned.length){state.records=[];state.subset=[];state.selected="";$("queryResults").hidden=true;setStatus("La API no encontró coincidencias en este período acotado; no significa que no existan licitaciones publicadas antes.","");}
  else loadRecords(cleaned,"API oficial, consulta acotada de "+(coverage?.days_requested||0)+" día(s)");
- const partial=coverage?.partial?" · Muestra parcialmente truncada":"";
- const info="Cobertura: "+(coverage?.items_examined||0)+" procesos examinados en "+(coverage?.days_requested||0)+" día(s); no equivale a todos los procesos abiertos"+partial+".";
- $("liveMeta").textContent=info;$("liveMeta").hidden=false;
+ const days=Array.isArray(coverage?.days)?coverage.days:[];
+ const detail=days.map(day=>day.date+" · "+day.examined+" examinadas de "+day.received+" recibidas, "+day.matched+" coincidencias").join(" / ");
+ const limit=coverage?.partial?" · El listado o la vista tiene recortes.":"";
+ $("liveMeta").textContent=detail?detail+limit:"Período acotado al listado recibido.";
+ $("liveMeta").hidden=false;
 };
 function exportCsv(){
  if(!state.subset.length){setStatus("No hay resultados filtrados para exportar.","error");return;}
@@ -198,7 +200,7 @@ function boot(){
  $("previousPage").addEventListener("click",()=>{state.page--;renderList();});
  $("nextPage").addEventListener("click",()=>{state.page++;renderList();});
  $("csvExport").addEventListener("click",exportCsv);
- $("copyTopic").addEventListener("click",async()=>{
+ $("copyTopic")?.addEventListener("click",async()=>{
   const t=theme();if(!t){setStatus("Escribe un término para copiar.","error");return;}
   if(!navigator.clipboard?.writeText){$("topicInput").focus();$("topicInput").select();setStatus("Seleccioné el término. Cópialo con Ctrl+C y pégalo en el buscador oficial.");return;}
   try{await navigator.clipboard.writeText(t);setStatus("Término copiado. Pégalo en el campo de búsqueda del portal oficial.","success");}
